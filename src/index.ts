@@ -34,6 +34,7 @@ import { registerAuthTools } from "./tools/auth.js";
 import { registerAdLibraryTools } from "./tools/ad_library.js";
 import { registerPageMediaTools } from "./tools/page-media.js";
 import { registerConversationTools } from "./tools/conversations.js";
+import { registerOrganicPublishingPlusTools } from "./tools/organic-publishing-plus.js";
 
 // --- Resources & Prompts ---
 import { registerResources } from "./resources/account.js";
@@ -104,6 +105,9 @@ registerAdLibraryTools(server, client);
 // --- Page & Instagram Media ---
 registerPageMediaTools(server, client);
 
+// --- Organic publishing plus: carousels, stories, scheduling, edit/delete, comments, insights ---
+registerOrganicPublishingPlusTools(server);
+
 // --- FB & IG Conversations ---
 registerConversationTools(server);
 
@@ -165,6 +169,7 @@ export function createSandboxServer() {
   registerAuthTools(sandbox, mockClient);
   registerAdLibraryTools(sandbox, mockClient);
   registerPageMediaTools(sandbox, mockClient);
+  registerOrganicPublishingPlusTools(sandbox);
   registerConversationTools(sandbox);
   registerResources(sandbox, mockClient);
   registerPrompts(sandbox);
