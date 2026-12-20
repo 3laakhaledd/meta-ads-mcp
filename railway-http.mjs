@@ -24,6 +24,22 @@ bridge.on('error', () => {
 });
 bridge.on('exit', (code) => process.exit(code || 1));
 
+// Instagram scheduling worker: one per container, independent of MCP sessions.
+// A crash never takes the MCP endpoint down; it restarts after 30 seconds.
+// Set IG_SCHEDULER_DISABLED=1 to turn it off. Clean exit (e.g. no token) is not restarted.
+let worker;
+let stopping = false;
+function startWorker() {
+  if (process.env.IG_SCHEDULER_DISABLED === '1' || stopping) return;
+  worker = spawn('node', ['dist/ig-scheduler-worker.js'], { stdio: 'inherit', env: process.env });
+  worker.on('error', () => console.error('Unable to start the Instagram scheduler worker.'));
+  worker.on('exit', (code) => {
+    worker = undefined;
+    if (!stopping && code !== 0) setTimeout(startWorker, 30000).unref();
+  });
+}
+startWorker();
+
 const expected = Buffer.from(`Bearer ${key}`);
 const server = http.createServer((req, res) => {
   // This probes the HTTP bridge only, not Meta token validity.
@@ -69,6 +85,8 @@ server.listen(port, '0.0.0.0', () => {
 });
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
+    stopping = true;
+    worker?.kill(signal);
     bridge.kill(signal);
     server.close();
     setTimeout(() => process.exit(0), 3000).unref();
