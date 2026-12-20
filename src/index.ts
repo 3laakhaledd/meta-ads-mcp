@@ -35,6 +35,7 @@ import { registerAdLibraryTools } from "./tools/ad_library.js";
 import { registerPageMediaTools } from "./tools/page-media.js";
 import { registerConversationTools } from "./tools/conversations.js";
 import { registerOrganicPublishingPlusTools } from "./tools/organic-publishing-plus.js";
+import { registerInstagramSchedulingTools } from "./tools/instagram-scheduling.js";
 
 // --- Resources & Prompts ---
 import { registerResources } from "./resources/account.js";
@@ -108,6 +109,9 @@ registerPageMediaTools(server, client);
 // --- Organic publishing plus: carousels, stories, scheduling, edit/delete, comments, insights ---
 registerOrganicPublishingPlusTools(server);
 
+// --- Instagram scheduling (server-side; worker in ig-scheduler-worker.ts) ---
+registerInstagramSchedulingTools(server);
+
 // --- FB & IG Conversations ---
 registerConversationTools(server);
 
@@ -170,6 +174,7 @@ export function createSandboxServer() {
   registerAdLibraryTools(sandbox, mockClient);
   registerPageMediaTools(sandbox, mockClient);
   registerOrganicPublishingPlusTools(sandbox);
+  registerInstagramSchedulingTools(sandbox);
   registerConversationTools(sandbox);
   registerResources(sandbox, mockClient);
   registerPrompts(sandbox);
